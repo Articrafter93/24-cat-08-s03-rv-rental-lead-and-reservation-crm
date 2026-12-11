@@ -93,13 +93,14 @@ describe("scrubEvent", () => {
     expect(event).toEqual({ type: undefined, message: "plain" });
   });
 
-  it("keeps only the contexts the SDK fills about the environment", () => {
+  it("keeps only the contexts the SDK fills about the environment, without the visitor's locale or time zone", () => {
     const event = scrubEvent({
       type: undefined,
       contexts: {
         os: { name: "Linux" },
         runtime: { name: "node", version: "22" },
         trace: { trace_id: "abc", span_id: "def" },
+        culture: { locale: "en-US", timezone: "America/Bogota" },
         lead: { email: "jamie@example.com" },
       },
     });
