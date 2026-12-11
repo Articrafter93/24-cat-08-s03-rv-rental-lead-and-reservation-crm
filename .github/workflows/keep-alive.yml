@@ -1,0 +1,90 @@
+# Keep-alive for the shared Supabase free-tier projects that host the demo data.
+# Supabase free projects pause after ~7 days idle -> a ~3-day query resets the timer.
+# psql is preinstalled on GitHub-hosted ubuntu runners.
+#
+#   - KEEPALIVE_DATABASE_URL   (required) -> project-a (schema rv_crm lives here)
+#   - KEEPALIVE_DATABASE_URL_B (optional) -> project-b (skipped if unset)
+# Set them in repo Settings -> Secrets and variables -> Actions.
+#
+# SECURITY: psql prints the connection string on error and GitHub
+# only masks EXACT secret matches (a percent-decoded fragment is NOT masked). psql
+# stdout/stderr is suppressed and only a generic message is emitted -> the connection
+# string (which carries the DB password) can never leak into the run log.
+#
+# RELIABILITY, so the keep-alive never fails silently:
+#   - Heartbeat commit on EVERY run (if: always()) resets GitHub's 60-day auto-disable of
+#     scheduled workflows (only commits count as activity). It targets a dedicated
+#     `keepalive` branch (NOT main) so main's history stays clean.
+#   - Issue-on-failure (if: failure(), idempotent by label) makes a red run VISIBLE.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write   # heartbeat commit to the keepalive branch
+  issues: write     # open an issue when a ping fails
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ping project-a (required)
+        env:
+          URL: ${{ secrets.KEEPALIVE_DATABASE_URL }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "::error::KEEPALIVE_DATABASE_URL is not set - project-a will pause after ~7 days idle."
+            exit 1
+          fi
+          if psql "$URL" -tAc "select 1;" >/dev/null 2>&1; then
+            echo "project-a keep-alive OK."
+          else
+            echo "::error::project-a keep-alive FAILED (connection error). Detail suppressed to avoid leaking the connection string; verify the KEEPALIVE_DATABASE_URL secret is a valid, URI-encoded Postgres URL."
+            exit 1
+          fi
+
+      - name: Ping project-b (optional)
+        if: always()
+        env:
+          URL: ${{ secrets.KEEPALIVE_DATABASE_URL_B }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "KEEPALIVE_DATABASE_URL_B not set - skipping project-b."
+            exit 0
+          fi
+          if psql "$URL" -tAc "select 1;" >/dev/null 2>&1; then
+            echo "project-b keep-alive OK."
+          else
+            echo "::error::project-b keep-alive FAILED (connection error). Detail suppressed to avoid leaking the connection string; verify the KEEPALIVE_DATABASE_URL_B secret is a valid, URI-encoded Postgres URL."
+            exit 1
+          fi
+
+      - name: Heartbeat (resets GitHub 60-day auto-disable; keepalive branch keeps main clean)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B keepalive
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > last-keepalive.txt
+          git add last-keepalive.txt
+          git commit -m "chore(keep-alive): heartbeat $(date -u +%Y-%m-%d)" || { echo "no change to commit"; exit 0; }
+          git push -f origin keepalive
+
+      - name: Open issue on failure (idempotent)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create keepalive-failure --color FBCA04 --description "Keep-alive workflow failure" 2>/dev/null || true
+          open=$(gh issue list --label keepalive-failure --state open --json number --jq 'length' 2>/dev/null || echo 0)
+          if [ "$open" = "0" ]; then
+            gh issue create --title "Keep-alive failed — demo DB may pause" --label keepalive-failure \
+              --body "The scheduled keep-alive workflow failed. Check the latest run and confirm both pooled Supabase projects are ACTIVE_HEALTHY. If a secret's connection string is invalid, rotate/fix it (URI-safe password)."
+          else
+            echo "keepalive-failure issue already open; not duplicating."
+          fi
