@@ -48,8 +48,10 @@ const DATA_COLLECTION = {
 } satisfies Required<NonNullable<SentryInitOptions["dataCollection"]>>;
 
 // Contexts the SDK fills with facts about the environment (OS, browser, runtime, trace ids). Any other
-// context would have been attached by code, possibly with request values in it, so it is dropped.
-const SAFE_CONTEXTS = new Set(["os", "browser", "runtime", "device", "trace", "app", "cloud_resource", "culture"]);
+// context would have been attached by code, possibly with request values in it, so it is dropped. So is
+// the culture context: in the browser its locale and time zone hint at where the visitor is, and the
+// user-agent already gives what a browser-specific bug needs.
+const SAFE_CONTEXTS = new Set(["os", "browser", "runtime", "device", "trace", "app", "cloud_resource"]);
 
 const EMAIL_ADDRESS = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 // Seven or more digits, with the separators people type in phone numbers. Dates in a message are
