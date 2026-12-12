@@ -129,10 +129,9 @@ export default function IntakePage() {
             value={form.message}
             onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
             placeholder="I'm interested in renting an RV for a family trip in July. Budget around $3,000. Can you send pricing?"
-            className="w-full rounded-lg px-3 py-2.5 text-sm resize-none"
+            className="w-full rounded-lg px-3 py-2.5 text-sm resize-none outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-brand-orange-hover"
             style={{
               border: "1px solid var(--color-neutral-200)",
-              outline: "none",
               color: "var(--color-neutral-950)",
               backgroundColor: "var(--color-neutral-50)",
             }}
@@ -193,10 +192,9 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg px-3 py-2.5 text-sm"
+        className="w-full rounded-lg px-3 py-2.5 text-sm outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-brand-orange-hover"
         style={{
           border: "1px solid var(--color-neutral-200)",
-          outline: "none",
           color: "var(--color-neutral-950)",
           backgroundColor: "var(--color-neutral-50)",
         }}

@@ -233,7 +233,7 @@ export function VoiceAgentPanel({ processors }: { processors: string[] }) {
           onChange={(e) => setInputValue(e.target.value)}
           disabled={state.done || sending || locked}
           placeholder={locked ? "Chat locked" : speechSupported ? "Or type instead…" : "Type your message…"}
-          className="flex-1 rounded-lg px-3 py-2 text-sm outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-lg px-3 py-2 text-sm outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-brand-orange-hover disabled:opacity-60"
           style={{ border: "1px solid var(--color-neutral-200)" }}
         />
         <button
