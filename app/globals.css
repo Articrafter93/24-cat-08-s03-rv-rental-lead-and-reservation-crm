@@ -3,23 +3,32 @@
 @theme inline {
   /* Brand palette — warm orange + charcoal + teal-blue links.
      Variable NAMES are kept stable across the app; only values changed when the
-     brand direction moved from a forest-green theme to this RV-rental look. */
-  --color-brand-orange: #E8730C;        /* primary CTA / accent */
-  --color-brand-orange-hover: #CF6309;
+     brand direction moved from a forest-green theme to this RV-rental look.
+     Every text colour here reaches WCAG AA (4.5:1) on the backgrounds it is used on:
+     orange and sage on cream (#F5F4F1) and white, white text on orange, sand on forest.
+     On the dark forest panels the warm accent is sand, never orange. */
+  --color-brand-orange: #AE5609;        /* primary CTA / accent on light — white on it 5.08:1, on cream 4.62:1 */
+  --color-brand-orange-hover: #974B08;  /* white on it 6.31:1, on cream 5.74:1 */
   --color-brand-forest: #37373A;        /* dark surface (sidebars, hero panels) */
-  --color-brand-sage: #4F93C6;          /* teal-blue — links / secondary accent */
-  --color-brand-sand: #D9A46B;          /* warm light accent on dark */
-  --color-brand-earth: #C85F08;         /* deep orange — badge headings */
+  --color-brand-sage: #3B6E95;          /* teal-blue — links / secondary accent — on cream 4.96:1 */
+  --color-brand-sand: #D9A46B;          /* warm light accent on dark — on forest 5.35:1 */
+  --color-brand-earth: #8B4507;         /* deep orange — badge headings — on cream 6.47:1 */
   --color-brand-cream: #F5F4F1;         /* light page background */
 
   /* Neutrals — warm gray ramp */
   --color-neutral-950: #1E1F22;
   --color-neutral-700: #45464B;
   --color-neutral-500: #6B6C71;
-  --color-neutral-400: #9A9BA0;
+  --color-neutral-400: #6C6D70;         /* secondary text — on cream 4.70:1, on white 5.17:1 */
   --color-neutral-200: #D9D9DC;
   --color-neutral-100: #ECECEE;
   --color-neutral-50: #F6F6F7;
+
+  /* Status text — warning on white 5.02:1 (cream 4.57:1); error on white 6.47:1 (its #FEF2F2 tint 5.91:1);
+     success on white 5.02:1 (its #F0FDF4 tint 4.79:1) */
+  --color-warning: #B45309;
+  --color-error: #B91C1C;
+  --color-success: #15803D;
 
   /* Lead type semantic colors */
   --color-lead-hot: #DC2626;

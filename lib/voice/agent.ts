@@ -13,6 +13,7 @@ import {
   detectIdentityQuestion,
   stripIdentityQuestion,
   detectWholePersonRequest,
+  detectPersonRequest,
   detectTeamRequest,
   ASK_FOR_A_PERSON,
 } from "./nlu";
@@ -56,6 +57,13 @@ function nextMissingSlot(state: VoiceSessionState): Slot | null {
 }
 
 const NAME_REPROMPT = "Sorry, I didn't catch a name — could you say that again?";
+// Asked instead when the reply to the name question asks to talk to someone, or holds "@" (the next
+// question asks for the email). With the hand-off open, the request is already with the team; without
+// one, the reply says how to start it. None promises contact, since with lead emails off nobody follows
+// up, and none holds NAME_REPROMPT, so the reply after them is checked like a first one.
+const PERSON_NAME_REPROMPT = "I'll pass this to our team — could I get your name first?";
+const TALK_NAME_REPROMPT = `Sorry, I didn't catch a name. ${PERSON_OFFER} Otherwise, could I get your name?`;
+const EMAIL_NAME_REPROMPT = "That looks like an email — I'll ask for it next. Could I get your name first?";
 
 // The agent's reply just before the current user turn (the last turn in `state.turns`).
 function previousAgentReply(state: VoiceSessionState): string | undefined {
@@ -66,11 +74,21 @@ function previousAgentReply(state: VoiceSessionState): string | undefined {
 function fillSlot(state: VoiceSessionState, slot: Slot, utterance: string): { filled: boolean; reprompt?: string } {
   switch (slot) {
     case "name": {
-      // A reply that is not a name ("it's stuck", "my RV won't start") is asked for again, once: stored,
-      // it would close with "Thank you, stuck.". The reply to that second ask is taken as given, without
+      // A description that is not a name ("it's stuck", "my RV won't start") is asked for again, once:
+      // stored, it would close with "Thank you, stuck.". The reply to that second ask is taken as given, without
       // "it's" or "I'm", so a lowercase name ("i'm sarah") costs one extra question. The count starts again
       // whenever the name is asked anew (the reply to "are you a bot?" asks it again). Any other reply
-      // that is not name-shaped is stored as given, so a long name is never refused.
+      // that is not name-shaped is stored as given, so a long name is never refused. A reply that asks to
+      // talk to someone ("I want to speak to a human") or holds "@" is never a name, not even after the
+      // second ask, and is asked about each time it comes: stored, it would close with "Thank you, I want
+      // to speak to a human.". With the hand-off open, the reply asked again says the request is with the
+      // team. Without one, it offers the phrase that starts the hand-off: a reply that only mentions
+      // someone ("Jamie, but I'd rather talk to a person") does not hand over, as in every other slot, and
+      // only that whole phrase does (see processTurn).
+      if (detectPersonRequest(utterance)) {
+        return { filled: false, reprompt: state.escalationReason ? PERSON_NAME_REPROMPT : TALK_NAME_REPROMPT };
+      }
+      if (utterance.includes("@")) return { filled: false, reprompt: EMAIL_NAME_REPROMPT };
       const askedAgain = previousAgentReply(state)?.includes(NAME_REPROMPT) ?? false;
       if (!askedAgain && isDescriptionNotName(utterance)) return { filled: false, reprompt: NAME_REPROMPT };
       const name = extractName(utterance, { acceptDescription: askedAgain }) ?? utterance.trim();

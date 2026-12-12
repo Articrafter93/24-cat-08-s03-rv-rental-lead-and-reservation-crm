@@ -10,6 +10,7 @@ import {
 import { SEEDED_EXTERNAL_ID_PREFIX } from "@/lib/privacy/public-channel";
 import { FOLLOW_UP_CLAIM_TIMEOUT_MS } from "./follow-up-claim";
 import { PipelineRecordNotFoundError } from "./errors";
+import { internalAlertFor } from "./alerts";
 import { VISITOR_LEAD_PURGE_BATCH } from "./retention";
 import type {
   IngestLeadInput,
@@ -82,17 +83,17 @@ export async function ingestLead(input: IngestLeadInput): Promise<IngestLeadResu
 
     if (leadEmailsEnabled()) await sendConfirmationEmail(email, name).catch(() => null);
 
-    if (classification?.leadType === "hot") {
+    const alert = internalAlertFor(classification, name, email);
+    if (alert) {
       await prisma.internalAlert.create({
-        data: {
-          contactId: contact.id,
-          type: "hot-lead",
-          message: `Hot lead: ${name} (${email}) — urgent booking intent`,
-        },
+        data: { contactId: contact.id, type: alert.type, message: alert.message },
       });
-      await sendInternalAlert(process.env.DEMO_USER_EMAIL ?? "demo@example.com", name, "hot", contact.id).catch(
-        () => null
-      );
+      // The operator email is written for a hot lead ("[HOT LEAD] …"), so only a hot lead sends it.
+      if (alert.type === "hot-lead") {
+        await sendInternalAlert(process.env.DEMO_USER_EMAIL ?? "demo@example.com", name, "hot", contact.id).catch(
+          () => null
+        );
+      }
     }
 
     await prisma.auditLog.create({ data: { entityType: "Lead", entityId: lead.id, action: "created" } });

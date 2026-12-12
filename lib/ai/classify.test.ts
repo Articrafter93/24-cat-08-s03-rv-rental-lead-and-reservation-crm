@@ -41,6 +41,23 @@ describe("classifyLead — rule-based triage", () => {
     expect(c.bookingReadiness).toBe("ready-now");
   });
 
+  it("reads 'right now' as urgent, and 'for now' as the opposite", async () => {
+    const urgent = await classifyLead({ message: "I need to rent an RV right now", source: "chat" });
+    expect(urgent.leadType).toBe("hot");
+    const later = await classifyLead({ message: "Just looking around for now", source: "chat" });
+    expect(later.leadType).not.toBe("hot");
+    expect(later.urgency).not.toBe("high");
+  });
+
+  it("marks an urgent breakdown as high-urgency support, and a plain one as medium", async () => {
+    const urgent = await classifyLead({ message: "Our RV broke down on the highway, it's urgent", source: "voice" });
+    expect(urgent.leadType).toBe("support");
+    expect(urgent.urgency).toBe("high");
+    const plain = await classifyLead({ message: "Our RV broke down near Zion", source: "voice" });
+    expect(plain.leadType).toBe("support");
+    expect(plain.urgency).toBe("medium");
+  });
+
   it("treats a bare greeting as an incomplete lead", async () => {
     const c = await classifyLead({ message: "hi", source: "chat" });
     expect(c.leadType).toBe("incomplete");

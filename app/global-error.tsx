@@ -26,7 +26,7 @@ export default function GlobalError({
             <div className="max-w-2xl">
               <span
                 className="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-5"
-                style={{ backgroundColor: "rgba(232,115,12,0.18)", color: "var(--color-brand-orange)" }}
+                style={{ border: "1px solid var(--color-brand-sand)", color: "var(--color-brand-sand)" }}
               >
                 Something went wrong
               </span>

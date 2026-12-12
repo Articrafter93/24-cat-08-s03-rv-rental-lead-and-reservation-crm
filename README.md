@@ -39,13 +39,13 @@ Greet & detect intent ──► FAQ answer (from editable knowledge base)
       │
       ├──► Reservation qualification (dates · group size · RV type · intent)
       │
-      └──► Escalate to human (refund / existing booking / repeated failure / on request)
+      └──► Escalate to human (breakdown / refund / existing booking / repeated failure / on request)
       │
       ▼
 CRM lead  ──►  Lead classification, rule-based (type · urgency · intent · booking readiness)
           ──►  enters the pipeline at New; staff assign the owner
           ──►  differentiated follow-up sequence
-          ──►  instant hot-lead alert
+          ──►  instant alert for hot leads and urgent support requests
 ```
 
 ## Stack, and why

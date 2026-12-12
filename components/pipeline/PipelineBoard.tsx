@@ -99,7 +99,7 @@ function LeadCard({ entry }: { entry: EntryWithRelations }) {
         style={{
           backgroundColor: "white",
           border: "1px solid var(--color-neutral-100)",
-          borderLeft: isStalled ? "3px solid #D97706" : "1px solid var(--color-neutral-100)",
+          borderLeft: isStalled ? "3px solid var(--color-warning)" : "1px solid var(--color-neutral-100)",
         }}
       >
         <div className="flex items-start justify-between gap-2">
@@ -119,7 +119,7 @@ function LeadCard({ entry }: { entry: EntryWithRelations }) {
           {contact.lead.source} · {contact.email}
         </p>
         {isStalled && (
-          <p className="mt-1 text-xs font-medium" style={{ color: "#D97706" }}>
+          <p className="mt-1 text-xs font-medium" style={{ color: "var(--color-warning)" }}>
             ⏱ Stalled
           </p>
         )}

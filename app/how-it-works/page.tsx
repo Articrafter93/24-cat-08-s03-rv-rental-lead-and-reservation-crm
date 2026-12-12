@@ -29,7 +29,7 @@ const steps = [
   {
     n: 5,
     title: "Escalate to a human when needed",
-    body: "Payment disputes, existing-reservation problems, explicit requests for a person, or repeated recognition failures hand off to staff — no endless loops.",
+    body: "Breakdowns on the road, payment disputes, existing-reservation problems, explicit requests for a person, or repeated recognition failures hand off to staff — no endless loops.",
     branch: "Escalation path",
   },
   {
@@ -42,6 +42,7 @@ const steps = [
 
 const escalationTriggers = [
   "Caller explicitly asks for a human",
+  "Breakdown on the road (the RV won't start, a flat tire)",
   "Problem or payment dispute on an existing reservation",
   "Two consecutive messages the agent cannot understand",
 ];

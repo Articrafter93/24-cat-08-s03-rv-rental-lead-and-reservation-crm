@@ -31,7 +31,7 @@ const steps = [
   {
     icon: "🔔",
     label: "Team Action",
-    detail: "Internal alerts fire for hot leads. Stalled leads surface for manual review.",
+    detail: "Internal alerts fire for hot leads and urgent support requests. Stalled leads surface for manual review.",
     href: "/alerts",
   },
 ];
@@ -42,12 +42,12 @@ export function NarrativeGuideBanner({ firstLeadId }: { firstLeadId: string | nu
   return (
     <div
       className="rounded-xl overflow-hidden"
-      style={{ border: "1px solid rgba(92, 122, 62, 0.3)" }}
+      style={{ border: "1px solid var(--color-neutral-200)" }}
     >
       {/* Header */}
       <div
         className="flex items-center justify-between px-5 py-3"
-        style={{ backgroundColor: "rgba(45, 80, 22, 0.06)" }}
+        style={{ backgroundColor: "white", borderBottom: "1px solid var(--color-neutral-100)" }}
       >
         <div className="flex items-center gap-2">
           <span className="text-base">🗺</span>
@@ -89,7 +89,7 @@ export function NarrativeGuideBanner({ firstLeadId }: { firstLeadId: string | nu
                   <div className="flex items-center w-full">
                     <div
                       className="w-9 h-9 rounded-full flex items-center justify-center text-base flex-shrink-0"
-                      style={{ backgroundColor: "rgba(45,80,22,0.08)" }}
+                      style={{ backgroundColor: "var(--color-neutral-100)" }}
                     >
                       {step.icon}
                     </div>

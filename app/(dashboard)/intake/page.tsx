@@ -49,7 +49,7 @@ export default function IntakePage() {
       {/* How it works */}
       <div
         className="rounded-xl p-5"
-        style={{ backgroundColor: "rgba(45,80,22,0.04)", border: "1px solid rgba(92,122,62,0.25)" }}
+        style={{ backgroundColor: "white", border: "1px solid var(--color-neutral-200)" }}
       >
         <p className="text-xs font-medium uppercase tracking-wider mb-3" style={{ color: "var(--color-brand-sage)" }}>
           What happens after submission
@@ -59,7 +59,7 @@ export default function IntakePage() {
           <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>2.</span> Rules classify intent, urgency and booking readiness</li>
           <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>3.</span> Contact enters the CRM pipeline at the correct stage</li>
           <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>4.</span> Differentiated follow-up sequence is triggered automatically</li>
-          <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>5.</span> Hot leads generate an immediate internal alert</li>
+          <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>5.</span> Hot leads and urgent support requests generate an immediate internal alert</li>
         </ol>
       </div>
 
@@ -72,7 +72,7 @@ export default function IntakePage() {
           <span className="text-2xl">✅</span>
           <div>
             <p className="font-medium text-sm" style={{ color: "#15803D" }}>Lead submitted successfully</p>
-            <p className="text-xs mt-0.5" style={{ color: "#16A34A" }}>
+            <p className="text-xs mt-0.5" style={{ color: "var(--color-success)" }}>
               Check the Pipeline and Alerts pages to see the new contact appear in real time.
             </p>
           </div>
@@ -85,7 +85,7 @@ export default function IntakePage() {
           className="rounded-xl p-4"
           style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA" }}
         >
-          <p className="text-sm font-medium" style={{ color: "#DC2626" }}>Error: {errorMsg}</p>
+          <p className="text-sm font-medium" style={{ color: "var(--color-error)" }}>Error: {errorMsg}</p>
         </div>
       )}
 
@@ -121,7 +121,7 @@ export default function IntakePage() {
         />
         <div>
           <label className="block text-xs font-medium uppercase tracking-wider mb-1.5" style={{ color: "var(--color-neutral-400)" }}>
-            Message / Inquiry <span style={{ color: "#DC2626" }}>*</span>
+            Message / Inquiry <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
           <textarea
             required
@@ -129,10 +129,9 @@ export default function IntakePage() {
             value={form.message}
             onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
             placeholder="I'm interested in renting an RV for a family trip in July. Budget around $3,000. Can you send pricing?"
-            className="w-full rounded-lg px-3 py-2.5 text-sm resize-none"
+            className="w-full rounded-lg px-3 py-2.5 text-sm resize-none outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-brand-orange-hover"
             style={{
               border: "1px solid var(--color-neutral-200)",
-              outline: "none",
               color: "var(--color-neutral-950)",
               backgroundColor: "var(--color-neutral-50)",
             }}
@@ -185,7 +184,7 @@ function Field({
   return (
     <div>
       <label className="block text-xs font-medium uppercase tracking-wider mb-1.5" style={{ color: "var(--color-neutral-400)" }}>
-        {label} {required && <span style={{ color: "#DC2626" }}>*</span>}
+        {label} {required && <span style={{ color: "var(--color-error)" }}>*</span>}
       </label>
       <input
         type={type}
@@ -193,10 +192,9 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg px-3 py-2.5 text-sm"
+        className="w-full rounded-lg px-3 py-2.5 text-sm outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-brand-orange-hover"
         style={{
           border: "1px solid var(--color-neutral-200)",
-          outline: "none",
           color: "var(--color-neutral-950)",
           backgroundColor: "var(--color-neutral-50)",
         }}

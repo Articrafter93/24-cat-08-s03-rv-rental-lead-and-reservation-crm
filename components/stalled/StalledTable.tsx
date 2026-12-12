@@ -88,7 +88,7 @@ export function StalledTable({ entries }: { entries: StalledEntry[] }) {
                 </span>
               </td>
               <td className="px-4 py-3">
-                <span className="text-xs font-medium" style={{ color: "#D97706" }}>
+                <span className="text-xs font-medium" style={{ color: "var(--color-warning)" }}>
                   {entry.stalledAt ? formatDate(entry.stalledAt) : "—"}
                 </span>
               </td>

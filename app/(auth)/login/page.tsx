@@ -20,7 +20,7 @@ export default function LoginPage() {
             Lead management and follow-up automation for premium RV rental operations.
           </p>
         </div>
-        <p style={{ color: "rgba(196, 168, 130, 0.6)" }} className="text-xs">
+        <p style={{ color: "var(--color-brand-sand)" }} className="text-xs">
           © 2026 RV Corp — fictional company, sandbox data
         </p>
       </div>

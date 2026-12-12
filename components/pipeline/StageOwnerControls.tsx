@@ -39,6 +39,14 @@ export function StageOwnerControls({
   const router = useRouter();
   const [stageId, setStageId] = useState(currentStageId);
   const [ownerId, setOwnerId] = useState(currentOwnerId ?? "");
+  // When the server sends new values (after router.refresh()), the controls follow them, so a reload
+  // after a 404 shows the lead as it is now. Adjusting state during render is React's pattern for this.
+  const [synced, setSynced] = useState({ stage: currentStageId, owner: currentOwnerId ?? "" });
+  if (synced.stage !== currentStageId || synced.owner !== (currentOwnerId ?? "")) {
+    setSynced({ stage: currentStageId, owner: currentOwnerId ?? "" });
+    setStageId(currentStageId);
+    setOwnerId(currentOwnerId ?? "");
+  }
   const [saving, setSaving] = useState<null | "stage" | "owner">(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,6 +59,14 @@ export function StageOwnerControls({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      if (res.status === 404) {
+        // The lead, stage or owner changed since this page loaded (an old tab): trying again would
+        // send the same stale ids, so say so and reload the data instead.
+        revert();
+        setError("This lead changed since the page loaded. The latest data is now shown.");
+        router.refresh();
+        return;
+      }
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
       // Re-fetch the server component so this page and every other view stay coherent.
       router.refresh();
@@ -150,7 +166,7 @@ export function StageOwnerControls({
         </span>
       )}
       {error && (
-        <span className="text-xs pb-2" style={{ color: "#DC2626" }}>
+        <span className="text-xs pb-2" style={{ color: "var(--color-error)" }}>
           {error}
         </span>
       )}

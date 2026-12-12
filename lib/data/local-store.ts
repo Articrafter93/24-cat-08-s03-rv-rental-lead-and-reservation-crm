@@ -224,4 +224,6 @@ const globalForLocalStore = globalThis as unknown as { localStore: LocalStore | 
 
 export const localStore: LocalStore = globalForLocalStore.localStore ?? seed();
 
-if (process.env.NODE_ENV !== "production") globalForLocalStore.localStore = localStore;
+// Kept on globalThis in every environment, not only in development: under `next start` each route bundle
+// can load its own copy of this module, and a lead taken on /voice or a stage change would not show elsewhere.
+globalForLocalStore.localStore = localStore;

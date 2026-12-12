@@ -49,6 +49,15 @@ export function detectEscalation(utterance: string): string | null {
   return match ?? null;
 }
 
+// "talk to" or "speak with" anywhere: no name holds them, while a name or a title may hold the nouns
+// ("Representative Smith"), so only the verb is read.
+const TALK_TO = /\b(?:talk|speak)\s+(?:to|with)\b/;
+
+/** A request to talk to someone in the reply to the name question ("I'd rather speak to a human"). */
+export function detectPersonRequest(utterance: string): string | null {
+  return TALK_TO.exec(normalizeForPhrases(utterance))?.[0] ?? null;
+}
+
 // The whole message is the request for a person, as the answer to "are you a bot?" offers it, with
 // nothing else in it: "talk to a person", "I'd like to talk to a human, please". A reply to a booking
 // question that only mentions someone ("4, but I need to talk to someone first") is not one.
@@ -171,7 +180,7 @@ const SELF_INTRODUCTION = /^(it['’]?s|it is|i['’]?m|i am|my name is|this is)
  * ("it's stuck", "I'm lost", "this is broken"), or a request for the team ("my RV won't start", "we have
  * a flat tire"). "it's", "I'm" and "this is" can introduce a name too ("it's Dana"), so after them only
  * a capitalized word is read as a name; "my name is" introduces a name whatever the case. Each time the
- * name is asked, the agent asks again at most once (see fillSlot in agent.ts), so a name typed in
+ * name is asked, the agent asks again at most once for such a reply (see fillSlot in agent.ts), so a name typed in
  * lowercase ("it's dana") costs one extra question. */
 export function isDescriptionNotName(utterance: string): boolean {
   if (detectTeamRequest(utterance) !== null) return true;
