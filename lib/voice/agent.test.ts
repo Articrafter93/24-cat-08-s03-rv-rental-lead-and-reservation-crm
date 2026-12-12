@@ -63,6 +63,74 @@ describe("processTurn — escalation flow", () => {
     expect(final.state.reservation.groupSize).toBeUndefined();
   });
 
+  it("with the hand-off open, never stores a request for a person as the name, even after the second ask", () => {
+    const state = processTurn(initVoiceState(), "I need a refund").state;
+    expect(state.awaiting).toBe("name");
+    for (const ask of [
+      "I want to talk to a person",
+      "talk to a human, please",
+      "I want to speak to a person",
+      "talk to someone",
+      "I want to talk to a real person",
+      "Talk to a person now",
+      "speak to a human",
+      "I want to talk to a representative",
+      "can I speak with someone",
+    ]) {
+      const turn = processTurn(state, ask);
+      expect(turn.state.contactName, ask).toBeUndefined();
+      expect(turn.state.awaiting, ask).toBe("name");
+      expect(turn.agentReply, ask).toContain("could I get your name first?");
+      // Emails are off unless the deployment opts in, so the reply asked again promises no contact.
+      expect(turn.agentReply, ask).not.toMatch(/reach out|follow up/i);
+    }
+    // After "Sorry, I didn't catch a name", whatever comes next is taken as given, except this.
+    const reprompted = processTurn(state, "it's stuck").state;
+    expect(reprompted.contactName).toBeUndefined();
+    const after = processTurn(reprompted, "I want to talk to a person");
+    expect(after.state.contactName).toBeUndefined();
+    expect(after.agentReply).toContain("could I get your name first?");
+  });
+
+  it("mid-booking, a reply to the name that only mentions someone is neither stored nor a hand-off", () => {
+    const state = processTurn(initVoiceState(), "I want to rent an RV").state;
+    expect(state.awaiting).toBe("name");
+    for (const reply of ["I'd rather speak to someone", "Jamie, but I'd rather talk to a person"]) {
+      const turn = processTurn(state, reply);
+      expect(turn.state.contactName, reply).toBeUndefined();
+      expect(turn.state.escalationReason, reply).toBeUndefined();
+      expect(turn.state.awaiting, reply).toBe("name");
+      // No hand-off is open, so the reply asked again promises none and says how to start one.
+      expect(turn.agentReply, reply).toContain("didn't catch a name");
+      expect(turn.agentReply, reply).toContain('just say "talk to a person"');
+      expect(turn.agentReply, reply).not.toContain("our team");
+      // Saying it, as the whole message, hands over.
+      expect(processTurn(turn.state, "talk to a person").state.escalationReason, reply).toBe("talk to a person");
+      // It does not use up the one second ask a description gets: "it's stuck" is still asked about.
+      const described = processTurn(turn.state, "it's stuck");
+      expect(described.state.contactName, reply).toBeUndefined();
+      expect(described.agentReply, reply).toContain("could you say that again?");
+    }
+    // Names that only mention a person are names.
+    for (const name of ["Real Person", "Representative Smith"]) {
+      expect(processTurn(state, name).state.contactName).toBe(name);
+    }
+  });
+
+  it("never stores an email as the name, in a hand-off or a booking, and the flow goes on once a name comes", () => {
+    for (const opening of ["I need a refund", "I want to rent an RV"]) {
+      let state = processTurn(initVoiceState(), opening).state;
+      expect(state.awaiting, opening).toBe("name");
+      const turn = processTurn(state, "taylor.sample@example.com");
+      expect(turn.state.contactName, opening).toBeUndefined();
+      expect(turn.state.contactEmail, opening).toBeUndefined();
+      expect(turn.agentReply, opening).toContain("Could I get your name first?");
+      state = processTurn(turn.state, "Taylor Sample").state;
+      expect(state.contactName, opening).toBe("Taylor Sample");
+      expect(state.awaiting, opening).toBe("email");
+    }
+  });
+
   it("escalates to a human after repeated recognition failures instead of looping forever", () => {
     let state = initVoiceState();
     state = processTurn(state, "zxcvbnm asdfgh").state; // unrecognized #1
