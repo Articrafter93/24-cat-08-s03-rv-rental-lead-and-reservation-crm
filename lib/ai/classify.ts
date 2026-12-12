@@ -10,12 +10,12 @@ const LeadClassificationSchema = z.object({
 
 export type LeadClassification = z.infer<typeof LeadClassificationSchema>;
 
-// Keywords match from the start of a word, never inside one: "now" must not fire on "know",
-// "hi" on "which", or "rent" on "different". A keyword of four letters or more also matches any
-// longer word that starts with it, which keeps its inflections ("price" → "prices", "cancel" →
-// "cancellation", "rent" → "rentals") at the cost of a rare unrelated word ("trip" → "triple").
-// A shorter one ("hi", "hey", "now") matches only as a whole word, because as a prefix it would
-// catch common unrelated words ("high", "nowhere").
+// Keywords match from the start of a word, never inside one: "hi" must not fire on "which", or
+// "rent" on "different". A keyword of four letters or more also matches any longer word that
+// starts with it, which keeps its inflections ("price" → "prices", "cancel" → "cancellation",
+// "rent" → "rentals") at the cost of a rare unrelated word ("trip" → "triple"). A shorter one
+// ("hi", "hey") matches only as a whole word, because as a prefix it would catch common unrelated
+// words ("high").
 function keywordMatcher(keywords: string[]): RegExp {
   const alternatives = keywords.map((keyword) => {
     const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -24,17 +24,23 @@ function keywordMatcher(keywords: string[]): RegExp {
   return new RegExp(`\\b(?:${alternatives.join("|")})`);
 }
 
-const HOT = keywordMatcher(["urgent", "asap", "today", "immediately", "now", "emergency", "right away", "this week"]);
+// "right now", not a bare "now": "just looking for now" is the opposite of urgent. The price is that
+// "book now" alone reads as warm, not hot.
+const HOT = keywordMatcher(["urgent", "asap", "today", "immediately", "right now", "emergency", "right away", "this week"]);
 const WARM = keywordMatcher(["interested", "looking", "consider", "budget", "price", "cost", "quote", "available", "dates"]);
 // "help" counts as support even in "can you help me book an RV?". Telling that apart from "my RV
 // broke down, can you help me book a tow?" takes more than keywords, and the two mistakes do not
 // cost the same: a booking filed as support gets the support follow-up, while a breakdown filed as
 // a booking would get the sales follow-up (or a hot-lead alert, with an urgent word). The breakdown
 // phrases match the ones the voice agent hands to the team (lib/voice/nlu.ts).
+const BREAKDOWN_PHRASES = ["broke down", "broken down", "stopped working", "not working", "won't start", "flat tire"];
 const SUPPORT = keywordMatcher([
-  "issue", "problem", "broken", "not working", "help", "complaint", "refund", "cancel",
-  "broke down", "stopped working", "won't start", "flat tire",
+  "issue", "problem", "broken", "help", "complaint", "refund", "cancel",
+  ...BREAKDOWN_PHRASES,
 ]);
+// Only a breakdown with an urgent word is urgent support (and alerts the team, lib/data/alerts.ts):
+// "can you help me book for this weekend" or "refund asap" are support, but nobody is stranded.
+const BREAKDOWN = keywordMatcher(BREAKDOWN_PHRASES);
 const INCOMPLETE = keywordMatcher(["hello", "hi", "hey", "test", "info"]);
 const BOOKING = keywordMatcher(["book", "reserve", "rent", "reservation", "trip", "vacation", "travel"]);
 // An amount: "$2,000", "2k", "500 usd". The closing \b keeps "2 kids" from reading as "2k".
@@ -65,7 +71,9 @@ function ruleBasedClassify(message: string): LeadClassification {
   if (isSupport) {
     leadType = "support";
     intent = "support";
-    urgency = "medium";
+    // A breakdown with an urgent word ("broke down, urgent") is high urgency, and it raises the
+    // urgent-support alert for the team (lib/data/alerts.ts).
+    urgency = isHot && BREAKDOWN.test(text) ? "high" : "medium";
     bookingReadiness = "not-ready";
   } else if (isIncomplete) {
     leadType = "incomplete";

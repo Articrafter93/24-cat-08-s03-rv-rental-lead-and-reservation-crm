@@ -59,7 +59,7 @@ export default function IntakePage() {
           <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>2.</span> Rules classify intent, urgency and booking readiness</li>
           <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>3.</span> Contact enters the CRM pipeline at the correct stage</li>
           <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>4.</span> Differentiated follow-up sequence is triggered automatically</li>
-          <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>5.</span> Hot leads generate an immediate internal alert</li>
+          <li className="flex gap-2"><span className="font-medium" style={{ color: "var(--color-brand-orange)" }}>5.</span> Hot leads and urgent support requests generate an immediate internal alert</li>
         </ol>
       </div>
 

@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import type { Contact, Prisma } from "@prisma/client";
 import { localStore } from "./local-store";
 import { PipelineRecordNotFoundError } from "./errors";
+import { internalAlertFor } from "./alerts";
 import { classifyLead } from "@/lib/ai/classify";
 import { sendConfirmationEmail, sendInternalAlert, sendFollowUpEmail } from "@/lib/email/resend";
 import {
@@ -99,18 +100,22 @@ export async function ingestLead(input: IngestLeadInput): Promise<IngestLeadResu
 
     if (leadEmailsEnabled()) await sendConfirmationEmail(email, name).catch(() => null);
 
-    if (classification?.leadType === "hot") {
+    const alert = internalAlertFor(classification, name, email);
+    if (alert) {
       localStore.alerts.push({
         id: randomUUID(),
         contactId: contact.id,
-        type: "hot-lead",
-        message: `Hot lead: ${name} (${email}) — urgent booking intent`,
+        type: alert.type,
+        message: alert.message,
         seenAt: null,
         createdAt: now,
       });
-      await sendInternalAlert(process.env.DEMO_USER_EMAIL ?? "demo@example.com", name, "hot", contact.id).catch(
-        () => null
-      );
+      // The operator email is written for a hot lead ("[HOT LEAD] …"), so only a hot lead sends it.
+      if (alert.type === "hot-lead") {
+        await sendInternalAlert(process.env.DEMO_USER_EMAIL ?? "demo@example.com", name, "hot", contact.id).catch(
+          () => null
+        );
+      }
     }
 
     localStore.auditLogs.push({

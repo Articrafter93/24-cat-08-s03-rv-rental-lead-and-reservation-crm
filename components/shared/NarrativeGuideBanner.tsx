@@ -31,7 +31,7 @@ const steps = [
   {
     icon: "🔔",
     label: "Team Action",
-    detail: "Internal alerts fire for hot leads. Stalled leads surface for manual review.",
+    detail: "Internal alerts fire for hot leads and urgent support requests. Stalled leads surface for manual review.",
     href: "/alerts",
   },
 ];
