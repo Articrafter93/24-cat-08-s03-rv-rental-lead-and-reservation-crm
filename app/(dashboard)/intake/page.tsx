@@ -49,7 +49,7 @@ export default function IntakePage() {
       {/* How it works */}
       <div
         className="rounded-xl p-5"
-        style={{ backgroundColor: "rgba(45,80,22,0.04)", border: "1px solid rgba(92,122,62,0.25)" }}
+        style={{ backgroundColor: "white", border: "1px solid var(--color-neutral-200)" }}
       >
         <p className="text-xs font-medium uppercase tracking-wider mb-3" style={{ color: "var(--color-brand-sage)" }}>
           What happens after submission
@@ -72,7 +72,7 @@ export default function IntakePage() {
           <span className="text-2xl">✅</span>
           <div>
             <p className="font-medium text-sm" style={{ color: "#15803D" }}>Lead submitted successfully</p>
-            <p className="text-xs mt-0.5" style={{ color: "#16A34A" }}>
+            <p className="text-xs mt-0.5" style={{ color: "var(--color-success)" }}>
               Check the Pipeline and Alerts pages to see the new contact appear in real time.
             </p>
           </div>
@@ -85,7 +85,7 @@ export default function IntakePage() {
           className="rounded-xl p-4"
           style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA" }}
         >
-          <p className="text-sm font-medium" style={{ color: "#DC2626" }}>Error: {errorMsg}</p>
+          <p className="text-sm font-medium" style={{ color: "var(--color-error)" }}>Error: {errorMsg}</p>
         </div>
       )}
 
@@ -121,7 +121,7 @@ export default function IntakePage() {
         />
         <div>
           <label className="block text-xs font-medium uppercase tracking-wider mb-1.5" style={{ color: "var(--color-neutral-400)" }}>
-            Message / Inquiry <span style={{ color: "#DC2626" }}>*</span>
+            Message / Inquiry <span style={{ color: "var(--color-error)" }}>*</span>
           </label>
           <textarea
             required
@@ -184,7 +184,7 @@ function Field({
   return (
     <div>
       <label className="block text-xs font-medium uppercase tracking-wider mb-1.5" style={{ color: "var(--color-neutral-400)" }}>
-        {label} {required && <span style={{ color: "#DC2626" }}>*</span>}
+        {label} {required && <span style={{ color: "var(--color-error)" }}>*</span>}
       </label>
       <input
         type={type}

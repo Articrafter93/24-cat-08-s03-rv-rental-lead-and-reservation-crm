@@ -152,7 +152,7 @@ export function KnowledgeBaseEditor({ initialEntries }: { initialEntries: FaqEnt
 
       {error && (
         <div className="rounded-xl p-4" style={{ backgroundColor: "#FEF2F2", border: "1px solid #FECACA" }}>
-          <p className="text-sm font-medium" style={{ color: "#DC2626" }}>{error}</p>
+          <p className="text-sm font-medium" style={{ color: "var(--color-error)" }}>{error}</p>
         </div>
       )}
 
@@ -266,7 +266,7 @@ export function KnowledgeBaseEditor({ initialEntries }: { initialEntries: FaqEnt
                           <button
                             onClick={() => handleDelete(entry.id)}
                             className="text-xs font-medium"
-                            style={{ color: "#DC2626" }}
+                            style={{ color: "var(--color-error)" }}
                           >
                             Delete
                           </button>

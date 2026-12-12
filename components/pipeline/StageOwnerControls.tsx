@@ -166,7 +166,7 @@ export function StageOwnerControls({
         </span>
       )}
       {error && (
-        <span className="text-xs pb-2" style={{ color: "#DC2626" }}>
+        <span className="text-xs pb-2" style={{ color: "var(--color-error)" }}>
           {error}
         </span>
       )}

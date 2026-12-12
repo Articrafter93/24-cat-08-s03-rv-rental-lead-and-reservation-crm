@@ -138,7 +138,7 @@ export default async function FollowUpPage() {
                       <td className="px-4 py-3">
                         <span
                           className="text-xs font-medium"
-                          style={{ color: isPast ? "#D97706" : "var(--color-neutral-700)" }}
+                          style={{ color: isPast ? "var(--color-warning)" : "var(--color-neutral-700)" }}
                         >
                           {isPast ? "⏱ Overdue — " : ""}
                           {formatDateTime(event.scheduledAt)}

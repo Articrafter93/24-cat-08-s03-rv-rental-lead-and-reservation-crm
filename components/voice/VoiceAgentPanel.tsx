@@ -196,7 +196,7 @@ export function VoiceAgentPanel({ processors }: { processors: string[] }) {
           <p className="text-sm font-medium" style={{ color: "#15803D" }}>
             ✅ Lead created — this conversation is now in the CRM.
           </p>
-          <Link href={`/leads/${leadId}`} className="text-xs" style={{ color: "#16A34A" }}>
+          <Link href={`/leads/${leadId}`} className="text-xs" style={{ color: "var(--color-success)" }}>
             View in CRM (staff login required) →
           </Link>
         </div>

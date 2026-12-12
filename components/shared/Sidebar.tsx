@@ -47,9 +47,9 @@ export function Sidebar({ account }: { account: DemoAccount }) {
               href={item.href}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors"
               style={{
-                backgroundColor: isActive ? "rgba(232,115,12,0.16)" : "transparent",
+                backgroundColor: isActive ? "rgba(217,164,107,0.16)" : "transparent",
                 color: isActive ? "white" : "rgba(255,255,255,0.7)",
-                borderLeft: isActive ? "2px solid var(--color-brand-orange)" : "2px solid transparent",
+                borderLeft: isActive ? "2px solid var(--color-brand-sand)" : "2px solid transparent",
               }}
             >
               <span>{item.icon}</span>
@@ -63,7 +63,7 @@ export function Sidebar({ account }: { account: DemoAccount }) {
       <div className="px-4 py-4 border-t border-white/10 space-y-2">
         <div>
           <p className="text-xs font-medium text-white truncate">{account.name}</p>
-          <p className="text-xs truncate" style={{ color: "rgba(196, 168, 130, 0.6)" }}>
+          <p className="text-xs truncate" style={{ color: "var(--color-brand-sand)" }}>
             {account.role} · {account.email}
           </p>
         </div>

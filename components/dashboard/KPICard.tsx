@@ -3,7 +3,7 @@ type Accent = "hot" | "success" | "warning" | "neutral";
 const accentColors: Record<Accent, string> = {
   hot: "var(--color-lead-hot)",
   success: "#16A34A",
-  warning: "#D97706",
+  warning: "var(--color-warning)",
   neutral: "var(--color-neutral-400)",
 };
 

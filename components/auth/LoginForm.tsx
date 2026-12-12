@@ -105,7 +105,7 @@ function DemoLoginForm() {
       </div>
 
       {error && (
-        <p className="text-sm" style={{ color: "var(--color-lead-hot)" }}>
+        <p className="text-sm" style={{ color: "var(--color-error)" }}>
           {error}
         </p>
       )}

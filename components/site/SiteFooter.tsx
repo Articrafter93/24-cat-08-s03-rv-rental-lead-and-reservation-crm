@@ -9,15 +9,15 @@ export function SiteFooter() {
           <p className="mt-2 text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
             Customer communication and reservation handling for premium RV rentals.
           </p>
-          <p className="mt-4 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--color-brand-orange)" }}>
+          <p className="mt-4 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--color-brand-sand)" }}>
             Text / Call
           </p>
-          <p className="text-sm" style={{ color: "var(--color-brand-sage)" }}>
+          <p className="text-sm" style={{ color: "var(--color-brand-sand)" }}>
             (555) 245-0936
           </p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--color-brand-orange)" }}>
+          <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--color-brand-sand)" }}>
             Explore
           </p>
           <ul className="space-y-2 text-sm">
@@ -27,7 +27,7 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--color-brand-orange)" }}>
+          <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: "var(--color-brand-sand)" }}>
             About this site
           </p>
           <p className="text-sm" style={{ color: "rgba(255,255,255,0.7)" }}>
@@ -37,7 +37,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
-        <p className="max-w-6xl mx-auto px-6 py-4 text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+        <p className="max-w-6xl mx-auto px-6 py-4 text-xs" style={{ color: "rgba(255,255,255,0.7)" }}>
           © 2026 RV Corp — not a real rental company.
         </p>
       </div>
